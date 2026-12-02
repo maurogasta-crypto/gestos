@@ -6,13 +6,13 @@
 
 Instrumento que se toca con las manos frente a la cámara del teléfono (`maurogasta-crypto/gestos`, público). **Sitio estático puro** (HTML y módulos ES, sin build, sin `npm`) **salvo `android/`**: la APK nativa
 (Kotlin, CameraX, MediaPipe, `AudioTrack` propio; Gradle; `apk.yml` la publica en el release `ultimo`), traducción de la página: si cambia `musica.js` o `instrumento.js`, cambian `Musica.kt` e `Instrumento.kt` en la misma tanda.
-**Sin servicios de terceros**: todo en el `localStorage`; sólo se bajan dos CDN al encender la cámara (MediaPipe y su modelo). Sitio: https://maurogasta-crypto.github.io/gestos/ (Pages por Actions, `pages.yml`: **no se saca**).
+**Sin servicios de terceros**: todo en el `localStorage`; sólo se bajan dos CDN al encender la cámara (MediaPipe y su modelo). **La APK sólo usa internet para una cosa** (gestos-apk-5): preguntarle a GitHub si hay una versión nueva y, si la persona toca «Actualizar», bajarla e instalarla encima (`Actualizar.kt`); no manda ningún dato. Sitio: https://maurogasta-crypto.github.io/gestos/ (Pages por Actions, `pages.yml`: **no se saca**).
 Documentos: `README.md`, `android/README.md`, `GESTOS.md` de BandoMaps.
 
 ## Secretos
 
 **Ningún valor real de una credencial entra a este repositorio, a otro, ni a un chat.** Este proyecto **no tiene una sola credencial**, y ésa es su mejor propiedad. Sin variables de entorno.
-Única excepción: `FIRMA_JKS` / `FIRMA_STORE_PASS` / `FIRMA_KEY_PASS` / `FIRMA_ALIAS` (firma de la APK) en GitHub → Secrets, **todavía sin cargar** (hasta entonces firma con una clave de depuración nueva y lo avisa); si hace falta, **el valor lo carga Mauro a mano**, y esta tabla se completa en la misma tanda.
+**La firma de la APK** (desde gestos-apk-5, Mauro 2-dic-2026: «Llave nueva en el repo»): `android/firma/gestos.jks` (alias `gestos`, contraseña `gestos2026`, huella `7C:61:0A:4C…B4:56`), **pública a propósito** (ver `android/firma/LEEME.md`); `apk.yml` firma siempre con ella y no publica si la huella es otra. Si se cargan los secretos `FIRMA_*`, tienen que ser esa misma llave.
 **De quién son las cuentas: `fichas/` del panel.**
 
 ## Pedidos no verificados

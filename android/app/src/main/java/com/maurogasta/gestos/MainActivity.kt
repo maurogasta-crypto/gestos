@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.content.Intent
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var nota: TextView
     private lateinit var datos: TextView
     private var error: String? = null
+    private lateinit var barraNueva: LinearLayout
 
     private val pedirCamara = registerForActivityResult(ActivityResultContracts.RequestPermission()) { si ->
         if (si) encender() else datos.text = "Sin permiso de cámara no hay instrumento. Dalo en Ajustes → Aplicaciones → Theremin."
@@ -60,6 +62,24 @@ class MainActivity : ComponentActivity() {
         // «cambiadas» y no «intercambiar»: desde gestos-apk-2 las manos se
         // reparten por lado, y el «intercambiar» guardado decía otra cosa.
         camara.cambiadas = getSharedPreferences(Preferencias.ARCHIVO, MODE_PRIVATE).getBoolean("cambiadas", false)
+        if (intent?.getBooleanExtra(EXTRA_ACTUALIZAR, false) == true) Actualizar.instalar(this) { datos.text = it }
+        Actualizar.revisar(this) { runOnUiThread { ponerBarraNueva() } }
+    }
+
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        setIntent(i)
+        if (i.getBooleanExtra(EXTRA_ACTUALIZAR, false)) Actualizar.instalar(this) { datos.text = it }
+    }
+
+    private fun ponerBarraNueva() {
+        if (!::barraNueva.isInitialized) return
+        barraNueva.removeAllViews()
+        val n = Actualizar.nueva(this) ?: run { barraNueva.visibility = View.GONE; return }
+        barraNueva.visibility = View.VISIBLE
+        barraNueva.addView(TextView(this).apply { text = "✨ Hay una versión nueva (corrida $n)"; setTextColor(Color.rgb(255, 210, 122)); textSize = 14f },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        barraNueva.addView(Button(this).apply { text = "Actualizar"; isAllCaps = false; setOnClickListener { Actualizar.instalar(this@MainActivity) { datos.text = it } } })
     }
 
     private fun armarPantalla() {
@@ -84,6 +104,9 @@ class MainActivity : ComponentActivity() {
         lienzo = Lienzo(this).apply { instrumento = this@MainActivity.instrumento }
         escena.addView(vista, FrameLayout.LayoutParams(-1, -1))
         escena.addView(lienzo, FrameLayout.LayoutParams(-1, -1))
+        // gestos-apk-5: arriba de todo, si hay una versión nueva publicada (Actualizar.kt).
+        barraNueva = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; visibility = View.GONE }
+        raiz.addView(barraNueva)
         raiz.addView(escena, LinearLayout.LayoutParams(-1, 0, 1f).apply { gravity = Gravity.CENTER_HORIZONTAL })
 
         val lectura = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, 12, 0, 12) }

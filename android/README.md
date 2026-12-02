@@ -84,3 +84,9 @@ ajustes). Para instalar encima, Mauro carga en Settings → Secrets → Actions 
 este repositorio `FIRMA_JKS` (el keystore en base64), `FIRMA_STORE_PASS`,
 `FIRMA_KEY_PASS` y `FIRMA_ALIAS` — el mismo paso a paso que la pizarra, con un
 keystore propio. El keystore no entra nunca a este repositorio.
+
+## Actualizaciones (gestos-apk-5)
+
+La app le pregunta a GitHub, a lo sumo cada 6 horas, si el release `ultimo` es más nuevo que la versión instalada (el título dice «gestos · corrida N» y N es el `versionCode`). Si lo es, aparece arriba «✨ Hay una versión nueva» con **Actualizar** y una notificación: baja la APK y Android pide confirmar la instalación, que va encima. La primera vez hay que permitir «Instalar apps desconocidas» para el Theremin. Es lo único que la app hace por internet, y no manda ningún dato.
+
+**La firma** es fija desde esta versión: la llave está en `firma/` (ver su `LEEME.md`). Quien tenga instalada una versión anterior (firmada con una clave de depuración) tiene que desinstalarla **una vez** e instalar ésta; desde ahí se actualiza encima.

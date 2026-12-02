@@ -68,8 +68,11 @@ jobs:
           FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
         run: |
           if [ -z "$FIRMA_JKS" ]; then
-            echo "propia=no" >> "$GITHUB_OUTPUT"
-            echo "::warning::Sin FIRMA_JKS: se firma con la clave de depuración. Este APK NO se va a poder instalar encima del anterior."
+            # Desde gestos-apk-5 la llave vive en el repo (android/firma/, decisión de Mauro del 2-dic-2026): sin secretos, se usa ésa.
+            cp firma/gestos.jks app/firma.jks
+            printf 'storeFile=firma.jks\nstorePassword=gestos2026\nkeyAlias=gestos\nkeyPassword=gestos2026\n' > key.properties
+            echo "propia=si" >> "$GITHUB_OUTPUT"
+            echo "Firma: la llave del repositorio (android/firma/gestos.jks)."
             exit 0
           fi
           printf '%s' "$FIRMA_JKS" | tr -d '[:space:]' | base64 -d > app/firma.jks
@@ -87,6 +90,16 @@ jobs:
 
       - name: Construir APK
         run: ./gradlew --no-daemon assembleRelease -PcodigoVersion=${{ github.run_number }}
+
+      # Siempre la misma llave: si la APK sale con otra, no se instalaría encima y «Actualizar» fallaría. No se publica.
+      - name: Verificar la firma
+        run: |
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          HUELLA=$("$SIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}')
+          echo "Huella de la APK: $HUELLA"
+          if [ "$HUELLA" != "7c610a4c1587301ebe05982a6d2bab5527321300a0a5a5ba5eb2819dffeeb456" ]; then
+            echo "::error::La APK no está firmada con la llave del Theremin (android/firma/). No se publica."; exit 1
+          fi
 
       - name: Publicar el último APK
         env:

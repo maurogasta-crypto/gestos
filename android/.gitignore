@@ -10,3 +10,6 @@ key.properties
 # El modelo de manos lo baja Gradle (tarea bajarModelo): no se versiona un
 # binario de 7 MB que vive en el servidor de Google.
 app/src/main/assets/hand_landmarker.task
+
+# Excepción decidida por Mauro (2-dic-2026): la llave del Theremin va en el repo. Ver firma/LEEME.md
+!firma/gestos.jks
